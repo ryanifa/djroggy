@@ -9,8 +9,8 @@
   "phone": "06-xxxxxxxx",
   "whatsapp": "06-xxxxxxxx",
   "email": "jouw-mail@voorbeeld.nl",
-  "kvk": "00000000",
-  "btw": "NL000000000B00",
+  "kvk": "24361280",
+  "btw": "NL001709122B41",
   "address": "Rotterdam",
   "instagram": "roggydouglas",
   "facebook": "roggy.douglas",
@@ -314,6 +314,14 @@
    "prijs": null,
    "eenheid": "",
    "tekst": "Op aanvraag",
+   "hidden": false
+  },
+  {
+   "id": "saxofonist",
+   "naam": "Saxofonist live bij de DJ (2 × 30 minuten)",
+   "prijs": 975,
+   "eenheid": "",
+   "tekst": "",
    "hidden": false
   },
   {
@@ -1149,19 +1157,6 @@
    "hidden": false
   },
   {
-   "id": "m-CuH1tBUtBii",
-   "bron": "repo",
-   "pad": "assets/img/hi/djroggy-CuH1tBUtBii-hi.jpg",
-   "thumb": "assets/img/instagram/djroggy-CuH1tBUtBii.jpg",
-   "shortcode": "CuH1tBUtBii",
-   "soort": "post",
-   "bijschrift": "Keti Koti bij de Bijenkorf",
-   "categorie": "Zakelijk",
-   "herkomst": "eigen",
-   "home": true,
-   "hidden": false
-  },
-  {
    "id": "m-CsfwjovgMIP",
    "bron": "repo",
    "pad": "assets/img/instagram/djroggy-CsfwjovgMIP.jpg",
@@ -1197,7 +1192,7 @@
    "bijschrift": "10-jarig jubileum Sporting Club De Uitweg",
    "categorie": "Zakelijk",
    "herkomst": "eigen",
-   "home": false,
+   "home": true,
    "hidden": false
   }
  ],

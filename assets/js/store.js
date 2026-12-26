@@ -273,9 +273,11 @@ export const MERGE_LISTS = [
 ];
 const getPath = (obj, pad) => pad.reduce((o, k) => (o ? o[k] : undefined), obj);
 const setPath = (obj, pad, value) => { const parent = pad.slice(0, -1).reduce((o, k) => o[k], obj); parent[pad[pad.length - 1]] = value; };
-const leeg = (v) => v === '' || v === null || v === undefined;
-/** Info-velden die mergeDefaults nooit invult: de schakelaar, en contactgegevens die in de standaarddata placeholders zijn. */
-export const MERGE_SKIP_FIELDS = ['bureauMateriaal', 'phone', 'whatsapp', 'email', 'kvk', 'btw', 'address'];
+/** Herkenbare placeholders uit de standaarddata (06-xxxxxxxx, 00000000, NL000000000B00, voorbeeld.nl): tellen als leeg. */
+export const isPlaceholder = (v) => typeof v === 'string' && /x{4,}|^0{6,}$|^NL0{9}B\d\d$|voorbeeld\.nl/i.test(v.trim());
+const leeg = (v) => v === '' || v === null || v === undefined || isPlaceholder(v);
+/** Info-velden die mergeDefaults nooit invult. */
+export const MERGE_SKIP_FIELDS = ['bureauMateriaal'];
 
 /**
  * Voegt nieuwe standaardteksten uit het gebundelde data/site.json toe aan een
@@ -283,8 +285,8 @@ export const MERGE_SKIP_FIELDS = ['bureauMateriaal', 'phone', 'whatsapp', 'email
  * - Lijstitems: alleen ids die ontbreken worden toegevoegd (op de plek van bundled als
  *   de buurman ervoor bestaat, anders achteraan); bestaande items blijven ongewijzigd;
  *   ids in doc.verwijderdeIds komen niet terug.
- * - info-velden: alleen lege velden worden gevuld; bureauMateriaal blijft altijd zoals in doc en
- *   contactgegevens (placeholders in de standaarddata) worden nooit ingevuld.
+ * - info-velden: alleen lege velden (of placeholders zoals 06-xxxxxxxx) worden gevuld, en nooit
+ *   met een placeholder; bureauMateriaal blijft altijd zoals in doc.
  * Puur: geeft een nieuw document en een rapport terug.
  */
 export function mergeDefaults(doc, bundled) {

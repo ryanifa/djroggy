@@ -7,7 +7,7 @@ import { CONFIG } from './config.js';
 import { el, $, $$, clear, formatPrice, telLink, whatsappLink } from './dom.js';
 import {
   loadForVisitors, filter, kengetallen, reviewStats, featuredReviews, visibleReviews, visibleMedia, visibleLocaties,
-  vanafPrijs, agendaOp, formatDatum, formatCijfer, formatAantal, todayIso, BUREAU_BRON,
+  vanafPrijs, agendaOp, formatDatum, formatCijfer, formatAantal, todayIso, BUREAU_BRON, isPlaceholder,
 } from './store.js';
 import { mediaUrl } from './media.js';
 
@@ -47,7 +47,7 @@ function render(raw, meta) {
   };
   for (const node of $$('[data-k]')) {
     const v = values[node.dataset.k];
-    if (v !== undefined && v !== '') node.textContent = v;
+    if (v !== undefined && v !== '' && !isPlaceholder(v)) node.textContent = v;
   }
   const tagline = $('#footer-tagline');
   if (tagline && info.tagline) tagline.textContent = info.tagline;
@@ -248,7 +248,7 @@ function renderHome(doc, meta) {
   const tiles = (media.filter((m) => m.home).length ? media.filter((m) => m.home) : media).slice(0, 6);
   if (tiles.length) {
     clear($('#strip')).append(...tiles.map((m) => {
-      const img = el('img', { alt: '', loading: 'lazy', decoding: 'async' });
+      const img = el('img', { alt: '', loading: 'lazy', decoding: 'async', onerror: () => img.closest('a')?.remove() });
       mediaUrl(m, doc, { demo: meta.source === 'demo' }).then((url) => { if (url) img.src = m.thumb && m.bron === 'repo' ? m.thumb : url; });
       return el('a', { href: 'foto-video.html' }, [img, m.bijschrift ? el('span', { class: 'cap', text: m.bijschrift }) : null]);
     }));
@@ -386,7 +386,7 @@ function renderGallery(doc, meta) {
   const media = visibleMedia(doc);
   const instaUrl = (m) => (m.shortcode ? `https://www.instagram.com/${m.soort === 'reel' ? 'reel' : 'p'}/${encodeURIComponent(m.shortcode)}/` : '');
   clear(box).append(...media.map((m) => {
-    const img = el('img', { alt: '', loading: 'lazy', decoding: 'async' });
+    const img = el('img', { alt: '', loading: 'lazy', decoding: 'async', onerror: () => img.closest('.tile')?.remove() });
     mediaUrl(m, doc, { demo: meta.source === 'demo' }).then((url) => {
       const src = m.bron === 'repo' && m.thumb ? m.thumb : url;
       if (src) img.src = src; else img.closest('.tile')?.remove();
@@ -412,6 +412,25 @@ function renderGallery(doc, meta) {
     ...cats.map((c) => el('button', { type: 'button', class: 'chip', dataset: { cat: c } }, [`${c === 'Setup' ? 'Setup & lichtshow' : c} `, el('span', { class: 'muted' })])));
   for (const chip of $$('.chip', chips)) chip.onclick = () => draw(chip.dataset.cat);
   draw('');
+  renderVideos(doc);
+}
+
+/** Video's op de galerijpagina: eigen MP4/WebM met speler, een link (Instagram, YouTube) als kaart. */
+function renderVideos(doc) {
+  const box = $('#videos');
+  const section = $('#videos-section');
+  if (!box || !section) return;
+  const videos = doc.videos.filter((v) => !v.hidden && v.pad);
+  section.hidden = videos.length === 0;
+  clear(box).append(...videos.map((v) => {
+    const eigen = /\.(mp4|webm|mov)(\?|$)/i.test(v.pad);
+    const inhoud = eigen
+      ? el('video', { controls: true, preload: 'metadata', playsinline: true, poster: v.poster || null, onerror: () => box.querySelector(`[data-id="${v.id}"]`)?.remove() }, el('source', { src: v.pad }))
+      : el('a', { href: v.pad, rel: 'noopener', target: '_blank', 'aria-label': `${v.bijschrift || 'Video'} – bekijk video` }, [
+        v.poster ? el('img', { src: v.poster, alt: '', loading: 'lazy' }) : el('div', { class: 'video-placeholder', text: '▶' }),
+      ]);
+    return el('figure', { class: 'tile video', dataset: { id: v.id } }, [inhoud, el('figcaption', {}, [v.bijschrift || 'Video', eigen ? null : el('span', { class: 'tag', text: 'video' })])]);
+  }));
 }
 
 /* --------------------------------------------------------------- prijzen */

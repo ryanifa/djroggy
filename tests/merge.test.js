@@ -77,15 +77,16 @@ test('leeg info-veld wordt gevuld, gevuld veld niet', () => {
   assert.deepEqual(rapport.ingevuld.sort(), ['kop', 'linkedin']);
 });
 
-test('contactvelden (placeholders) worden nooit ingevuld', () => {
-  const b = normalize({ info: { phone: '06-xxxxxxxx', whatsapp: '06-xxxxxxxx', email: 'jouw-mail@voorbeeld.nl', kvk: '00000000', tagline: 'x' } });
-  const l = normalize({ info: { phone: '06-11111111', whatsapp: '', email: '', kvk: '', tagline: '' } });
+test('placeholders worden nooit ingevuld, maar wel vervangen door echte standaardwaarden', () => {
+  const b = normalize({ info: { phone: '06-xxxxxxxx', whatsapp: '06-xxxxxxxx', email: 'jouw-mail@voorbeeld.nl', kvk: '24361280', btw: 'NL001709122B41', tagline: 'x' } });
+  const l = normalize({ info: { phone: '06-11111111', whatsapp: '', email: '', kvk: '00000000', btw: 'NL000000000B00', tagline: '' } });
   const r = mergeDefaults(l, b);
   assert.equal(r.doc.info.whatsapp, '');
   assert.equal(r.doc.info.email, '');
-  assert.equal(r.doc.info.kvk, '');
   assert.equal(r.doc.info.phone, '06-11111111');
-  assert.deepEqual(r.rapport.ingevuld, ['tagline']);
+  assert.equal(r.doc.info.kvk, '24361280');
+  assert.equal(r.doc.info.btw, 'NL001709122B41');
+  assert.deepEqual(r.rapport.ingevuld.sort(), ['btw', 'kvk', 'tagline']);
 });
 
 test('bureauMateriaal verandert nooit', () => {
